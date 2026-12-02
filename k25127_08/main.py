@@ -1,4 +1,7 @@
 from flask import Flask, request, render_template
+import random
+from datetime import datetime
+from flask import Flask, request, render_template
 import random # ランダムデータ作成のためのライブラリ
 
 app = Flask(__name__)
@@ -62,6 +65,16 @@ def janken_play():
                            hand=hand,
                            cpu=cpu) # 関数の中身を空にできないので、pass構文を使って埋めてます
 
+# 4. 占いアプリの入力フォーム
+@app.route('/uranai')
+def uranai():
+    return render_template('uranai_form.html')
+
+
+# 5. 占い結果表示画面（仮実装）
+@app.route('/uranai/play', methods=["POST"])
+def uranai_play():
+    return render_template('uranai_play.html', rank=3, message="テスト表示", name="テスト", is_valid=True)
 
 if __name__ == '__main__':
     # portは適宜書き換えてください
