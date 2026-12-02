@@ -1,10 +1,19 @@
 from flask import Flask, request, render_template
+
+import random
+from datetime import datetime
+
 import random  # ランダムデータ作成のためのライブラリ
+
 
 app = Flask(__name__)
 
 
+
+# 1. プロジェクトのトップ
+
 # 1. プロジェクトのトップ（じゃんけんアプリや、課題のアプリへのリンクを配置するだけ）
+
 @app.route('/')
 def index():
     return render_template('index.html')
@@ -13,13 +22,25 @@ def index():
 # 2. じゃんけんアプリの入力フォーム
 @app.route('/janken')
 def janken():
-    # じゃんけんの入力画面のテンプレートを呼び出し
     return render_template('janken_form.html')
 
 
 # 3. じゃんけんデータ送信先とじゃんけん結果表示画面
 @app.route('/janken/play', methods=["POST"])
 def janken_play():
+
+    name = request.form.get("name")
+    if not name:
+        name = "名無しさん"
+
+    hand = request.form.get("hand", None)
+    is_settai = bool(request.form.get("is_settai"))
+
+    if is_settai:
+        if hand is None:
+            hand = "rock"
+
+
 
     name = request.form.get("name")
     if not name:
@@ -32,6 +53,7 @@ def janken_play():
         if hand is None:
             hand = "rock"
         
+
         if hand == "rock":
             cpu = "scissor"
         elif hand == "scissor":
@@ -75,11 +97,64 @@ def janken_play():
                            cpu=cpu,
                            is_win=is_win)
 
+
+
+# 4. 占いアプリの入力フォーム
+@app.route('/uranai')
+def uranai():
+    return render_template('uranai_form.html')
+
+
+# 5. 占い結果表示画面
+@app.route('/uranai/play', methods=["POST"])
+def uranai_play():
+    name = request.form.get("name", "").strip()
+    birthday_str = request.form.get("birthday", "").strip()
+
+    messages = {
+        5: "最高の一日になります！何事もうまくいくでしょう。",
+        4: "良いことがありそうです。積極的に行動しましょう。",
+        3: "平穏な一日です。いつも通りのペースを大切に。",
+        2: "少し注意が必要な日です。忘れ物に気をつけましょう。",
+        1: "今日は無理をせず、ゆっくり休むのが吉です。"
+    }
+
+    # 入力不備チェック
+    if not name or not birthday_str:
+        return render_template('uranai_play.html',
+                               rank=1,
+                               message="入力不備で占えませんでした",
+                               name=name,
+                               is_valid=False)
+
+    try:
+        birth_date = datetime.strptime(birthday_str, "%Y-%m-%d")
+        birth_int = int(birth_date.strftime("%Y%m%d"))
+    except ValueError:
+        return render_template('uranai_play.html',
+                               rank=1,
+                               message="入力不備で占えませんでした",
+                               name=name,
+                               is_valid=False)
+
+    today_int = int(datetime.now().strftime("%Y%m%d"))
+    results_table = [5, 1, 3, 2, 4]
+    diff = abs(today_int - birth_int)
+    index = (diff * len(name)) % 5
+    uranai_rank = results_table[index]
+
+    return render_template('uranai_play.html',
+                           rank=uranai_rank,
+                           message=messages[uranai_rank],
+                           name=name,
+                           is_valid=True)
+
     return render_template('janken_play.html',
                            result_message=result_message,
                            name=name,
                            hand=hand,
                            cpu=cpu)
+
 
 
 if __name__ == '__main__':
