@@ -1,11 +1,19 @@
 from flask import Flask, request, render_template
+
 import random
 from datetime import datetime
+
+import random  # ランダムデータ作成のためのライブラリ
+
 
 app = Flask(__name__)
 
 
+
 # 1. プロジェクトのトップ
+
+# 1. プロジェクトのトップ（じゃんけんアプリや、課題のアプリへのリンクを配置するだけ）
+
 @app.route('/')
 def index():
     return render_template('index.html')
@@ -20,6 +28,7 @@ def janken():
 # 3. じゃんけんデータ送信先とじゃんけん結果表示画面
 @app.route('/janken/play', methods=["POST"])
 def janken_play():
+
     name = request.form.get("name")
     if not name:
         name = "名無しさん"
@@ -30,6 +39,20 @@ def janken_play():
     if is_settai:
         if hand is None:
             hand = "rock"
+
+
+
+    name = request.form.get("name")
+    if not name:
+        name = "名無しさん"
+    
+    hand = request.form.get("hand", None)
+    is_settai = bool(request.form.get("is_settai"))
+
+    if is_settai:
+        if hand is None:
+            hand = "rock"
+        
 
         if hand == "rock":
             cpu = "scissor"
@@ -73,6 +96,7 @@ def janken_play():
                            hand=hand,
                            cpu=cpu,
                            is_win=is_win)
+
 
 
 # 4. 占いアプリの入力フォーム
@@ -124,6 +148,13 @@ def uranai_play():
                            message=messages[uranai_rank],
                            name=name,
                            is_valid=True)
+
+    return render_template('janken_play.html',
+                           result_message=result_message,
+                           name=name,
+                           hand=hand,
+                           cpu=cpu)
+
 
 
 if __name__ == '__main__':
